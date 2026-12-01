@@ -40,16 +40,25 @@ pub fn save_config(
 }
 
 #[tauri::command]
-pub async fn start_proxy(engine: State<'_, Arc<AppEngine>>) -> Result<(), String> {
+pub async fn start_proxy(
+    app: tauri::AppHandle,
+    engine: State<'_, Arc<AppEngine>>,
+) -> Result<(), String> {
     if !is_admin() {
         return Err("Administrator privileges required to start proxy interceptor.".to_string());
     }
-    engine.start().await
+    engine.start().await?;
+    crate::tray::update_tray_status(&app, true);
+    Ok(())
 }
 
 #[tauri::command]
-pub fn stop_proxy(engine: State<'_, Arc<AppEngine>>) -> Result<(), String> {
+pub fn stop_proxy(
+    app: tauri::AppHandle,
+    engine: State<'_, Arc<AppEngine>>,
+) -> Result<(), String> {
     engine.stop();
+    crate::tray::update_tray_status(&app, false);
     Ok(())
 }
 
@@ -67,7 +76,13 @@ pub fn list_running_processes() -> Vec<ProcessInfo> {
 }
 
 #[tauri::command]
-pub fn launch_program(path: String) -> Result<(), String> {
+pub fn launch_program(
+    engine: State<'_, Arc<AppEngine>>,
+    path: String,
+) -> Result<(), String> {
+    if !engine.is_running.load(Ordering::SeqCst) {
+        return Err("请先启动代理服务后再启动程序".to_string());
+    }
     crate::launcher::launch_program(&path)
 }
 

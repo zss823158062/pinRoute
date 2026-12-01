@@ -8,12 +8,13 @@ import ProcessPickerModal from './ProcessPickerModal.vue';
 
 const props = defineProps<{
   rules: AppRule[];
+  isRunning: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:rules', rules: AppRule[]): void;
   (e: 'save'): void;
-  (e: 'toast', msg: string): void;
+  (e: 'toast', msg: string, type?: 'success' | 'warning' | 'error'): void;
 }>();
 
 const launchingId = ref<string | null>(null);
@@ -24,12 +25,16 @@ function canLaunch(rule: AppRule): boolean {
 
 async function launchRule(rule: AppRule) {
   if (!canLaunch(rule) || launchingId.value) return;
+  if (!props.isRunning) {
+    emit('toast', '请先启动代理服务后再启动程序', 'warning');
+    return;
+  }
   launchingId.value = rule.id;
   try {
     await invoke('launch_program', { path: rule.path });
-    emit('toast', `已启动 ${rule.name}`);
+    emit('toast', `已启动 ${rule.name}`, 'success');
   } catch (err) {
-    emit('toast', `启动 ${rule.name} 失败：${err}`);
+    emit('toast', `启动 ${rule.name} 失败：${err}`, 'error');
   } finally {
     setTimeout(() => (launchingId.value = null), 800);
   }
@@ -252,10 +257,16 @@ function toggleChildren(rule: AppRule) {
                 @click="launchRule(rule)"
                 :disabled="!canLaunch(rule) || launchingId === rule.id"
                 class="p-1 mr-1 rounded-lg transition-colors"
-                :class="canLaunch(rule)
-                  ? 'text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 cursor-pointer'
-                  : 'text-slate-700 cursor-not-allowed'"
-                :title="canLaunch(rule) ? '启动程序' : '仅精确路径的 .exe 规则可直接启动'"
+                :class="!canLaunch(rule)
+                  ? 'text-slate-700 cursor-not-allowed'
+                  : isRunning
+                    ? 'text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 cursor-pointer'
+                    : 'text-slate-500 hover:text-amber-400 hover:bg-amber-500/10 cursor-pointer'"
+                :title="!canLaunch(rule)
+                  ? '仅精确路径的 .exe 规则可直接启动'
+                  : isRunning
+                    ? '启动程序'
+                    : '请先启动代理服务后再启动程序'"
               >
                 <Play class="w-3.5 h-3.5" :class="{ 'animate-pulse': launchingId === rule.id }" />
               </button>

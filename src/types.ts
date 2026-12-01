@@ -24,6 +24,7 @@ export interface AppSettings {
   block_udp_443: boolean;
   auto_start: boolean;
   minimize_to_tray: boolean;
+  start_minimized: boolean;
 }
 
 export interface AppConfig {

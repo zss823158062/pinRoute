@@ -69,6 +69,8 @@ pub struct AppSettings {
     pub block_udp_443: bool,
     pub auto_start: bool,
     pub minimize_to_tray: bool,
+    #[serde(default)]
+    pub start_minimized: bool,
 }
 
 impl Default for AppSettings {
@@ -78,6 +80,7 @@ impl Default for AppSettings {
             block_udp_443: true,
             auto_start: false,
             minimize_to_tray: true,
+            start_minimized: false,
         }
     }
 }

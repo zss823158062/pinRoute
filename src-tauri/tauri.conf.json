@@ -37,6 +37,10 @@
         "icons/icon.ico"
       ]
     },
+    "systemTray": {
+      "iconPath": "icons/icon.ico",
+      "iconAsTemplate": false
+    },
     "security": {
       "csp": null
     },
@@ -49,7 +53,8 @@
         "height": 680,
         "minWidth": 800,
         "minHeight": 550,
-        "center": true
+        "center": true,
+        "visible": false
       }
     ]
   }
